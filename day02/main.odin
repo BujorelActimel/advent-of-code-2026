@@ -29,10 +29,9 @@ main :: proc() {
 
     keys, _ := slice.map_keys(freq);
 
-    for  !slice.is_empty(keys) {
-        // fmt.println("[MAP]:", keys)
-        
+    for  !slice.is_empty(keys) {        
         new, amount, dist := find_furthest_color(curr, freq)
+
         if new == curr {
             total += dist*amount
         }
@@ -40,8 +39,6 @@ main :: proc() {
             total += dist
             total += 6 * (amount-1)
         }
-
-        // fmt.printfln("[MAIN-LOOP]: curr = %d, new = %d, amount = %d, dist = %d, total = %d", curr, new, amount, dist, total)
 
         curr = new
         delete_key(&freq, new)
@@ -71,8 +68,8 @@ compute_dist :: proc(color_a: int, color_b: int) -> int {
 }
 
 find_furthest_color :: proc(curr: int, freq: map[int]int) -> (color_num: int, amount: int, distance: int) {
-    // fmt.println("[SORT]:", freq)
     distance = 0
+
     for color in freq {
         dist := compute_dist(curr, color)
         if dist > distance {
@@ -81,6 +78,6 @@ find_furthest_color :: proc(curr: int, freq: map[int]int) -> (color_num: int, am
             distance = dist
         }
     }
-    // fmt.printfln("[SORT]: Fount the furthest point: code=%d, amount=%d, dist=%d", color_num, amount, distance)
+    
     return
 }
