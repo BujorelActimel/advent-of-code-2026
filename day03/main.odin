@@ -38,14 +38,14 @@ main :: proc() {
     fmt.println(count)
 
     // also angled squares
-    // for tree in trees {
-    //     for size in 2..=len(forest) {
-    //         for angle in 1..=size-2 {
-    //             count += int(check_square_angled(tree, forest, size, angle))
-    //         }
-    //     }
-    // }
-    // fmt.println(count)
+    for tree in trees {
+        for size in 2..=len(forest) {
+            for angle in 1..=size-2 {
+                count += int(check_square_angled(tree, forest, size, angle))
+            }
+        }
+    }
+    fmt.println(count)
 }
 
 check_square :: proc(tree: Tree_Pos, forest: [][]byte, size: int) -> bool {
@@ -61,8 +61,6 @@ check_square :: proc(tree: Tree_Pos, forest: [][]byte, size: int) -> bool {
             forest[tree.line+padding][tree.col+padding] == '#'
 }
 
-
-
 /*
 	a square has a, b, c, d, from left to right, up to down
     so a is the point passed as argument tree, and angle is 
@@ -75,12 +73,23 @@ check_square :: proc(tree: Tree_Pos, forest: [][]byte, size: int) -> bool {
 check_square_angled :: proc(tree: Tree_Pos, forest: [][]byte, size: int, angle: int) -> bool {
     n := len(forest)
 
+    // validate b
     if tree.line + angle >= n do return false
     if tree.col + (size-1-angle) >= n do return false
 
-    // return forest[tree.line][tree.col] == '#'
+    // validate c
+    if tree.line + (size-1) >= n do return false
+    if tree.col + (size-1-2*angle) >= n do return false
+    if tree.col + (size-1-2*angle) < 0 do return false
 
-    return false
+    // validate d
+    if tree.line + (size-1-angle) >= n do return false
+    if tree.col - angle < 0 do return false
+
+    return forest[tree.line][tree.col] == '#' && // a
+            forest[tree.line+angle][tree.col + (size-1-angle)] == '#' && // b
+            forest[tree.line + (size-1)][tree.col + (size-1-2*angle)] == '#' && // c
+            forest[tree.line + (size-1-angle)][tree.col - angle] == '#' // d
 }
 
 get_map :: proc(allocator: runtime.Allocator) -> [][]byte {
