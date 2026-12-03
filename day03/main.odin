@@ -1,0 +1,74 @@
+package main
+
+import "core:slice"
+import "base:runtime"
+import "core:fmt"
+import "core:os"
+
+Tree_Pos :: struct {
+    line: int,
+    col: int,
+}
+
+main :: proc() {
+    forest := get_map(context.allocator)
+    defer delete(forest)
+
+    trees := make_dynamic_array([dynamic]Tree_Pos)
+    defer delete(trees)
+
+    for line, i in forest {
+        for cell, j in line {
+            if cell == '#' {
+                append_elem(&trees, {i, j})
+            }
+        }
+    }
+
+    // grid-aligned squares
+    count := 0
+    for tree in trees {
+        for i in 2..=len(forest) {
+            count += int(check_square(tree, forest, i))
+        }
+    }
+
+    fmt.println(count)
+
+    // also angled squares
+    // ...    
+}
+
+check_square :: proc(tree: Tree_Pos, forest: [][]byte, size: int) -> bool {
+    n := len(forest)
+    padding := size-1
+
+    if tree.col+padding >= n do return false
+    if tree.line+padding >= n do return false
+
+    return forest[tree.line][tree.col] == '#' &&
+            forest[tree.line][tree.col+padding] == '#' &&
+            forest[tree.line+padding][tree.col] == '#' &&
+            forest[tree.line+padding][tree.col+padding] == '#'
+}
+
+get_map :: proc(allocator: runtime.Allocator) -> [][]byte {
+    data, _ := os.read_entire_file_from_path("input.txt", allocator)
+    defer delete(data)
+    result := make_dynamic_array([dynamic][]byte, allocator)
+    curr_line := make_dynamic_array([dynamic]byte, context.temp_allocator)
+    defer delete(curr_line)
+    for cell in data {
+        if cell == '\n' {
+            append_elem(&result, slice.clone(curr_line[:], allocator))
+            clear(&curr_line)
+        }
+        else {
+            append_elem(&curr_line, cell)
+        }
+    }
+    if len(curr_line) > 0 {
+        append(&result, slice.clone(curr_line[:], allocator))
+    }
+    return result[:]
+}
