@@ -1,0 +1,63 @@
+package main
+
+import "core:slice"
+import "core:fmt"
+import "core:strings"
+import "core:os"
+
+main :: proc() {
+    data, _ := os.read_entire_file_from_path("input.txt", context.allocator)
+    str_data, _ := strings.clone_from_bytes(data)
+    delete(data)
+    
+    total := 0
+    
+    for line in strings.split_lines_iterator(&str_data) {
+        min_size := max(1, distinct_chars(line))
+        for size in min_size..=len(line) {
+            if check_seq(line, size) {
+                // fmt.printfln("for line %s found size %d", line, size)
+                total += size
+                break
+            }
+        }    
+    }
+
+    fmt.println(total)
+}
+
+check_seq :: proc(line: string, size: int) -> bool {
+    n := len(line)
+    seq := slice.clone(transmute([]byte)line[0:size], context.temp_allocator)
+
+    for start := 0; start < n; start += size {
+        // fmt.printfln("checking %s with %s", seq, line[start:start+min(size, n-start)])
+        cur_seq := line[start:start+min(size, n-start)]
+        for i in 0..<len(cur_seq) {
+            if cur_seq[i] == '?' do continue
+            if seq[i] == '?' {
+                if cur_seq[i] != '?' {
+                    seq[i] = cur_seq[i]
+                }
+            }
+            if seq[i] != cur_seq[i] {
+                return false
+            }
+        }
+    }
+
+    return true
+}
+
+distinct_chars :: proc(line: string) -> int {
+    chars := make_dynamic_array([dynamic]rune, context.temp_allocator)
+    defer delete(chars)
+
+    for ch in line {
+        if ch != '?' && !slice.contains(chars[:], ch) {
+            append(&chars, ch)
+        }
+    }
+
+    return len(chars)
+}
