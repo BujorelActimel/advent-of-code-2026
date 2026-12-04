@@ -10,20 +10,32 @@ main :: proc() {
     str_data, _ := strings.clone_from_bytes(data)
     delete(data)
     
+    // part 1 - multiple small barcodes
+
     total := 0
-    
+    lines := make_dynamic_array([dynamic]string)
+
     for line in strings.split_lines_iterator(&str_data) {
-        min_size := max(1, distinct_chars(line))
-        for size in min_size..=len(line) {
-            if check_seq(line, size) {
-                // fmt.printfln("for line %s found size %d", line, size)
-                total += size
-                break
-            }
-        }    
+        append(&lines, line)
+        total += minimal_seq_size(line)
     }
 
     fmt.println(total)
+
+    // part 2 - one long barcode
+
+    barcode, _ := strings.join(lines[:], "")
+    fmt.println(minimal_seq_size(barcode))
+}
+
+minimal_seq_size :: proc(line: string) -> int {
+    min_size := max(1, distinct_chars(line))
+    for size in min_size..=len(line) {
+        if check_seq(line, size) {
+            return size
+        }
+    }
+    return len(line)
 }
 
 check_seq :: proc(line: string, size: int) -> bool {
