@@ -5,6 +5,7 @@ import "core:strconv"
 import "core:strings"
 import "core:os"
 import "core:fmt"
+import "../shared"
 
 Entry :: struct {
     key: int,
@@ -12,11 +13,17 @@ Entry :: struct {
 }
 
 main :: proc() {
+    context.allocator = shared.track_leaks()
+
     bytes, _ := os.read_entire_file_from_path("input.txt", context.allocator)
     data := strings.clone_from_bytes(bytes)
+    delete(bytes)
     res, _ := strings.split(data, "\n")
+    delete(data)
+    defer delete(res)
 
     freq: map[int]int
+    defer delete(freq)
 
     for num in res {
         num_int, _ := strconv.parse_int(num, 10)
@@ -24,10 +31,13 @@ main :: proc() {
     }
 
     keys, _ := slice.map_keys(freq)
+    defer delete(keys)
     vals, _ := slice.map_values(freq)
+    defer delete(vals)
     n := len(keys)
     
     entries := make_dynamic_array([dynamic]Entry)
+    defer delete(entries)
     for i in 0..<len(keys) {
         append_elem(&entries, Entry{keys[i], vals[i]})
     }

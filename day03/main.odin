@@ -1,9 +1,10 @@
 package main
 
-import "core:slice"
+import "core:strings"
 import "base:runtime"
 import "core:fmt"
 import "core:os"
+import "../shared"
 
 Tree_Pos :: struct {
     line: int,
@@ -11,7 +12,10 @@ Tree_Pos :: struct {
 }
 
 main :: proc() {
-    forest := get_map(context.allocator)
+    context.allocator = shared.track_leaks()
+
+    forest, data := get_map()
+    defer delete(data)
     defer delete(forest)
 
     trees := make_dynamic_array([dynamic]Tree_Pos)
@@ -92,23 +96,12 @@ check_square_angled :: proc(tree: Tree_Pos, forest: [][]byte, size: int, angle: 
             forest[tree.line + (size-1-angle)][tree.col - angle] == '#' // d
 }
 
-get_map :: proc(allocator: runtime.Allocator) -> [][]byte {
-    data, _ := os.read_entire_file_from_path("input.txt", allocator)
-    defer delete(data)
-    result := make_dynamic_array([dynamic][]byte, allocator)
-    curr_line := make_dynamic_array([dynamic]byte, context.temp_allocator)
-    defer delete(curr_line)
-    for cell in data {
-        if cell == '\n' {
-            append_elem(&result, slice.clone(curr_line[:], allocator))
-            clear(&curr_line)
-        }
-        else {
-            append_elem(&curr_line, cell)
-        }
+get_map :: proc(allocator := context.allocator) -> (forest: [][]byte, data: []byte) {
+    data, _ = os.read_entire_file_from_path("input.txt", allocator)
+    rows := make([dynamic][]byte, allocator)
+    it := string(data)
+    for line in strings.split_lines_iterator(&it) {
+        append(&rows, transmute([]byte)line)
     }
-    if len(curr_line) > 0 {
-        append(&result, slice.clone(curr_line[:], allocator))
-    }
-    return result[:]
+    return rows[:], data
 }

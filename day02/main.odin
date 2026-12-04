@@ -1,16 +1,20 @@
 package main
 
-import "core:slice"
 import "core:fmt"
 import "core:os"
+import "../shared"
 
 main :: proc() {
+    context.allocator = shared.track_leaks()
+
     data, _ := os.read_entire_file_from_path("input.txt", context.allocator)
+    defer delete(data)
 
     total := 0
     curr := 1
 
     freq := make_map(map[int]int)
+    defer delete(freq)
 
     for color in data {
         num := color_to_num(color)
@@ -27,9 +31,7 @@ main :: proc() {
     curr = 1
     total = 0
 
-    keys, _ := slice.map_keys(freq);
-
-    for  !slice.is_empty(keys) {        
+    for  len(freq) > 0 {        
         new, amount, dist := find_furthest_color(curr, freq)
 
         if new == curr {
@@ -42,7 +44,6 @@ main :: proc() {
 
         curr = new
         delete_key(&freq, new)
-        keys, _ = slice.map_keys(freq);
     }
 
     fmt.println(total)

@@ -4,18 +4,25 @@ import "core:slice"
 import "core:fmt"
 import "core:strings"
 import "core:os"
+import "../shared"
 
 main :: proc() {
+    defer free_all(context.temp_allocator)
+    context.allocator = shared.track_leaks()
+
     data, _ := os.read_entire_file_from_path("input.txt", context.allocator)
     str_data, _ := strings.clone_from_bytes(data)
+    defer delete(str_data)
+    it := str_data
     delete(data)
     
     // part 1 - multiple small barcodes
 
     total := 0
     lines := make_dynamic_array([dynamic]string)
+    defer delete(lines)
 
-    for line in strings.split_lines_iterator(&str_data) {
+    for line in strings.split_lines_iterator(&it) {
         append(&lines, line)
         total += minimal_seq_size(line)
     }
@@ -25,6 +32,7 @@ main :: proc() {
     // part 2 - one long barcode
 
     barcode, _ := strings.join(lines[:], "")
+    defer delete(barcode)
     fmt.println(minimal_seq_size(barcode))
 }
 
