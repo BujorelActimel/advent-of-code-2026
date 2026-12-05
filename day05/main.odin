@@ -13,6 +13,11 @@ main :: proc() {
     defer free_all(context.temp_allocator)
     context.allocator = shared.track_leaks()
 
+    // proc1()
+    proc2()
+}
+
+proc1 :: proc() {
     data, _ := os.read_entire_file_from_path("input.txt", context.allocator)
     defer delete(data)
     buttons, _ := strings.split(string(data), " ")
@@ -41,12 +46,50 @@ main :: proc() {
 
     sum := 0
     for num in keys {
-        // fmt.println(num)
         sum += num
     }
     fmt.println(sum)
+}
 
-    // fmt.println(int_replace(81, "1", "9"))
+proc2 :: proc() {
+    data, _ := os.read_entire_file_from_path("input.txt", context.allocator)
+    defer delete(data)
+    buttons, _ := strings.split(string(data), " ")
+    defer delete(buttons)
+
+    nums: map[int]struct{}
+    defer delete(nums)
+    nums[0] = {}
+
+    last_len := 0
+
+    for last_len != len(nums) {
+        last_len = len(nums)
+        next: map[int]struct{}
+
+        for num in nums {
+            for button in buttons {
+                new_val := appply(button, num)
+                if int_len(new_val) > 4 {
+                    continue
+                }
+                next[new_val] = {}
+            }
+        }
+
+        delete(nums)
+        nums = next
+    }
+
+    keys, _ := slice.map_keys(nums)
+    defer delete(keys)
+    slice.sort(keys)
+
+    sum := 0
+    for num in keys {
+        sum += num
+    }
+    fmt.println(sum)
 }
 
 appply :: proc(button: string, display: int) -> int {
